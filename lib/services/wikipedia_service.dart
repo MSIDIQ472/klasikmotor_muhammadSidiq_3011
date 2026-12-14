@@ -41,11 +41,17 @@ class WikipediaService {
   };
 
   /// Mencari artikel. Contoh URL yang dibuat:
-  /// https://en.wikipedia.org/w/rest.php/v1/search/page?q=classic+motorcycles&limit=15
-  Future<List<Motorcycle>> searchMotorcycles(String query, {int limit = 15}) async {
+  /// https://en.wikipedia.org/w/rest.php/v1/search/page?q=classic+motorcycles&limit=30
+  ///
+  /// Artikel tanpa foto dibuang karena katalog ini butuh gambar motornya.
+  /// Supaya daftar tidak terlalu pendek, diminta 2x [limit] lalu dipotong.
+  Future<List<Motorcycle>> searchMotorcycles(
+    String query, {
+    int limit = 15,
+  }) async {
     final uri = Uri.https(_host, '/w/rest.php/v1/search/page', {
       'q': query,
-      'limit': '$limit',
+      'limit': '${limit * 2}',
     });
     final json = await _getJson(uri);
 
@@ -59,6 +65,8 @@ class WikipediaService {
         .map(Motorcycle.fromJson)
         // Halaman "List of ..." adalah daftar, bukan artikel satu motor.
         .where((motorcycle) => !motorcycle.key.startsWith('List_of'))
+        .where((motorcycle) => motorcycle.thumbnailUrl != null)
+        .take(limit)
         .toList();
   }
 
@@ -81,7 +89,9 @@ class WikipediaService {
     try {
       response = await _client.get(uri, headers: _headers).timeout(timeout);
     } on TimeoutException {
-      throw const WikipediaException('Server terlalu lama merespons. Coba lagi.');
+      throw const WikipediaException(
+        'Server terlalu lama merespons. Coba lagi.',
+      );
     } on SocketException {
       throw const WikipediaException('Tidak ada koneksi internet.');
     } on http.ClientException {
@@ -98,7 +108,9 @@ class WikipediaService {
           'Terlalu banyak permintaan ke Wikipedia. Tunggu sebentar lalu coba lagi.',
         );
       default:
-        throw WikipediaException('Gagal memuat data (kode ${response.statusCode}).');
+        throw WikipediaException(
+          'Gagal memuat data (kode ${response.statusCode}).',
+        );
     }
 
     try {

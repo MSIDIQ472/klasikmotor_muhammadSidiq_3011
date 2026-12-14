@@ -9,25 +9,34 @@ import 'package:klasikmotor_3011/services/wikipedia_service.dart';
 /// MockClient berasal dari package:http/testing.dart (bagian package http),
 /// jadi tidak perlu package tambahan.
 void main() {
-  final sampleJson = File('test/fixtures/search_sample.json').readAsStringSync();
+  final sampleJson = File('test/fixtures/search_sample.json')
+      .readAsStringSync();
 
-  test('search: status 200 → daftar motor, halaman "List_of" dibuang', () async {
-    late Uri requested;
-    final client = MockClient((request) async {
-      requested = request.url;
-      return http.Response(sampleJson, 200,
-          headers: {'content-type': 'application/json; charset=utf-8'});
-    });
-    final service = WikipediaService(client: client);
+  test(
+    'search: status 200 → daftar motor, halaman "List_of" dibuang',
+    () async {
+      late Uri requested;
+      final client = MockClient((request) async {
+        requested = request.url;
+        return http.Response(
+          sampleJson,
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      });
+      final service = WikipediaService(client: client);
 
-    final result = await service.searchMotorcycles('classic motorcycles');
+      final result = await service.searchMotorcycles('classic motorcycles');
 
-    expect(requested.path, '/w/rest.php/v1/search/page');
-    expect(requested.queryParameters['q'], 'classic motorcycles');
-    expect(requested.queryParameters['limit'], '15');
-    expect(result.length, 3); // 4 item di fixture, 1 halaman List_of dibuang
-    expect(result.any((m) => m.key.startsWith('List_of')), isFalse);
-  });
+      expect(requested.path, '/w/rest.php/v1/search/page');
+      expect(requested.queryParameters['q'], 'classic motorcycles');
+      expect(requested.queryParameters['limit'], '30');
+      // 4 item di fixture: 1 halaman List_of dan 1 artikel tanpa foto dibuang.
+      expect(result.length, 2);
+      expect(result.any((m) => m.key.startsWith('List_of')), isFalse);
+      expect(result.every((m) => m.thumbnailUrl != null), isTrue);
+    },
+  );
 
   test('status 429 → pesan "terlalu banyak permintaan"', () async {
     final service = WikipediaService(
@@ -36,8 +45,13 @@ void main() {
 
     expect(
       () => service.searchMotorcycles('x'),
-      throwsA(isA<WikipediaException>().having(
-        (e) => e.message, 'message', contains('Terlalu banyak permintaan'))),
+      throwsA(
+        isA<WikipediaException>().having(
+          (e) => e.message,
+          'message',
+          contains('Terlalu banyak permintaan'),
+        ),
+      ),
     );
   });
 
@@ -48,8 +62,13 @@ void main() {
 
     expect(
       () => service.searchMotorcycles('x'),
-      throwsA(isA<WikipediaException>().having(
-        (e) => e.message, 'message', contains('500'))),
+      throwsA(
+        isA<WikipediaException>().having(
+          (e) => e.message,
+          'message',
+          contains('500'),
+        ),
+      ),
     );
   });
 
@@ -64,26 +83,34 @@ void main() {
 
     expect(
       () => service.searchMotorcycles('x'),
-      throwsA(isA<WikipediaException>().having(
-        (e) => e.message, 'message', contains('terlalu lama'))),
+      throwsA(
+        isA<WikipediaException>().having(
+          (e) => e.message,
+          'message',
+          contains('terlalu lama'),
+        ),
+      ),
     );
   });
 
-  test('summary: key dengan tanda kurung dipakai di path dengan benar', () async {
-    late Uri requested;
-    final service = WikipediaService(
-      client: MockClient((request) async {
-        requested = request.url;
-        return http.Response(
-          '{"title":"Greeves (motorcycles)","extract":"Greeves Motorcycles was a British motorcycle manufacturer."}',
-          200,
-        );
-      }),
-    );
+  test(
+    'summary: key dengan tanda kurung dipakai di path dengan benar',
+    () async {
+      late Uri requested;
+      final service = WikipediaService(
+        client: MockClient((request) async {
+          requested = request.url;
+          return http.Response(
+            '{"title":"Greeves (motorcycles)","extract":"Greeves Motorcycles was a British motorcycle manufacturer."}',
+            200,
+          );
+        }),
+      );
 
-    final detail = await service.fetchSummary('Greeves_(motorcycles)');
+      final detail = await service.fetchSummary('Greeves_(motorcycles)');
 
-    expect(requested.path, '/api/rest_v1/page/summary/Greeves_(motorcycles)');
-    expect(detail.title, 'Greeves (motorcycles)');
-  });
+      expect(requested.path, '/api/rest_v1/page/summary/Greeves_(motorcycles)');
+      expect(detail.title, 'Greeves (motorcycles)');
+    },
+  );
 }

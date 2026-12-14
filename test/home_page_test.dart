@@ -15,7 +15,8 @@ import 'package:provider/provider.dart';
 /// Widget test HomePage (W8) dengan service palsu (MockClient):
 /// tidak memakai jaringan asli dan tidak memakai Firebase.
 void main() {
-  final sampleJson = File('test/fixtures/search_sample.json').readAsStringSync();
+  final sampleJson = File('test/fixtures/search_sample.json')
+      .readAsStringSync();
 
   /// Membungkus HomePage dengan provider yang dibutuhkan.
   /// Ukuran layar ponsel (390 x 844 dp) agar tata letak sama seperti di HP.
@@ -31,13 +32,17 @@ void main() {
         ChangeNotifierProvider(
           create: (_) => MotorcycleProvider(WikipediaService(client: client)),
         ),
-        ChangeNotifierProvider(create: (_) => FavoritesProvider(DatabaseService())),
+        ChangeNotifierProvider(
+          create: (_) => FavoritesProvider(DatabaseService()),
+        ),
       ],
       child: MaterialApp(theme: AppTheme.light, home: const HomePage()),
     );
   }
 
-  testWidgets('menampilkan data dari API: sorotan dan kartu katalog', (tester) async {
+  testWidgets('menampilkan data dari API: sorotan dan kartu katalog', (
+    tester,
+  ) async {
     usePhoneScreen(tester);
     final client = MockClient((_) async => http.Response(sampleJson, 200));
 
@@ -45,10 +50,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('SOROTAN ARSIP'), findsOneWidget);
-    expect(find.text('Royal Enfield'), findsOneWidget); // item pertama = sorotan
-    expect(find.text('Greeves (motorcycles)'), findsOneWidget);
-    // Halaman "List_of..." dibuang oleh service.
-    expect(find.text('List of motor scooter manufacturers and brands'), findsNothing);
+    expect(
+      find.text('Royal Enfield'),
+      findsOneWidget,
+    ); // item pertama = sorotan
+    expect(find.text('Cyprus Classic Motorcycle Museum'), findsOneWidget);
+    // Halaman "List_of..." dan artikel tanpa foto dibuang oleh service.
+    expect(
+      find.text('List of motor scooter manufacturers and brands'),
+      findsNothing,
+    );
+    expect(find.text('Greeves (motorcycles)'), findsNothing);
   });
 
   testWidgets('error → tombol COBA LAGI → data tampil', (tester) async {
