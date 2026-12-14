@@ -16,7 +16,7 @@ class ProfilePage extends StatelessWidget {
 
   final UserModel user;
 
-  static const String appVersion = '1.0.0';
+  static const String appVersion = '1.1.0';
 
   Future<void> _confirmLogout(BuildContext context) async {
     final confirmed = await showDialog<bool>(

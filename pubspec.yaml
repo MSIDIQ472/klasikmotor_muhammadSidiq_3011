@@ -2,7 +2,7 @@ name: klasikmotor_3011
 description: "KlasikMotor - katalog dan ensiklopedia motor klasik (tugas akhir Aplikasi Mobile, Universitas Andalas)."
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.13.0
