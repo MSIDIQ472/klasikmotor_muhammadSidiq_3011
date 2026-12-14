@@ -52,6 +52,15 @@ class FavoritesProvider extends ChangeNotifier {
     await _db.addFavorite(uid, motorcycle);
   }
 
+  /// Mengosongkan seluruh favorit akun yang sedang login.
+  Future<void> removeAll() async {
+    final uid = _uid;
+    if (uid == null || _favorites.isEmpty) return;
+    _favorites = [];
+    notifyListeners();
+    await _db.removeAllFavorites(uid);
+  }
+
   Future<void> remove(String key) async {
     final uid = _uid;
     if (uid == null) return;

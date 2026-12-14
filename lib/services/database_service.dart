@@ -66,15 +66,11 @@ class DatabaseService {
   /// TAMBAH: menyimpan satu motor. Jika sudah ada, ditimpa (replace).
   Future<void> addFavorite(String uid, Motorcycle motorcycle) async {
     final db = await _database;
-    await db.insert(
-      _table,
-      {
-        ...motorcycle.toMap(),
-        'user_uid': uid,
-        'created_at': DateTime.now().millisecondsSinceEpoch,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await db.insert(_table, {
+      ...motorcycle.toMap(),
+      'user_uid': uid,
+      'created_at': DateTime.now().millisecondsSinceEpoch,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   /// HAPUS: menghapus satu motor dari favorit [uid].
@@ -85,5 +81,12 @@ class DatabaseService {
       where: 'user_uid = ? AND page_key = ?',
       whereArgs: [uid, pageKey],
     );
+  }
+
+  /// HAPUS SEMUA: mengosongkan favorit milik [uid] saja.
+  /// Favorit akun lain di perangkat yang sama tidak ikut terhapus.
+  Future<void> removeAllFavorites(String uid) async {
+    final db = await _database;
+    await db.delete(_table, where: 'user_uid = ?', whereArgs: [uid]);
   }
 }

@@ -32,6 +32,28 @@ class FavoritesPage extends StatelessWidget {
       );
   }
 
+  Future<void> _confirmRemoveAll(BuildContext context, int count) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus semua favorit?'),
+        content: Text('$count motor akan dihapus dari koleksimu.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('BATAL'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('HAPUS SEMUA'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await context.read<FavoritesProvider>().removeAll();
+  }
+
   @override
   Widget build(BuildContext context) {
     final favorites = context.watch<FavoritesProvider>().favorites;
@@ -62,9 +84,22 @@ class FavoritesPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    'Favorit',
-                    style: Theme.of(context).textTheme.headlineMedium,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Favorit',
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
+                      ),
+                      if (favorites.isNotEmpty)
+                        IconButton(
+                          tooltip: 'Hapus semua favorit',
+                          icon: const Icon(Icons.delete_sweep_outlined),
+                          onPressed: () =>
+                              _confirmRemoveAll(context, favorites.length),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(

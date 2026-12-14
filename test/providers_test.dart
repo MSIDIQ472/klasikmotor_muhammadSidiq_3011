@@ -31,6 +31,11 @@ class FakeDatabaseService implements DatabaseService {
   Future<void> removeFavorite(String uid, String pageKey) async {
     rows[uid]?.removeWhere((m) => m.key == pageKey);
   }
+
+  @override
+  Future<void> removeAllFavorites(String uid) async {
+    rows[uid]?.clear();
+  }
 }
 
 class FakePreferencesService implements PreferencesService {
@@ -92,6 +97,23 @@ void main() {
       await provider.remove('Royal_Enfield');
 
       expect(notified, 2);
+    });
+
+    test('removeAll hanya mengosongkan favorit akun yang login', () async {
+      final db = FakeDatabaseService();
+      final provider = FavoritesProvider(db);
+
+      await provider.loadFor('user-b');
+      await provider.add(royalEnfield);
+      provider.clear();
+
+      await provider.loadFor('user-a');
+      await provider.add(royalEnfield);
+      await provider.removeAll();
+
+      expect(provider.favorites, isEmpty);
+      expect(db.rows['user-a'], isEmpty);
+      expect(db.rows['user-b']!.length, 1);
     });
   });
 
