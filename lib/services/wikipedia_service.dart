@@ -24,13 +24,16 @@ class WikipediaService {
   /// [client] bisa diganti dengan MockClient saat testing, sehingga test
   /// tidak memakai jaringan asli (W8).
   /// [timeout] bisa diperkecil saat testing agar test timeout tidak lama.
+  /// [retryDelay] jeda sebelum mencoba ulang saat server membalas 429.
   WikipediaService({
     http.Client? client,
     this.timeout = const Duration(seconds: 10),
+    this.retryDelay = const Duration(seconds: 2),
   }) : _client = client ?? http.Client();
 
   final http.Client _client;
   final Duration timeout;
+  final Duration retryDelay;
 
   static const String _host = 'en.wikipedia.org';
 
@@ -85,9 +88,15 @@ class WikipediaService {
 
   /// GET + timeout + cek statusCode + decode JSON, dipakai kedua method di atas.
   Future<Map<String, dynamic>> _getJson(Uri uri) async {
-    final http.Response response;
+    http.Response response;
     try {
       response = await _client.get(uri, headers: _headers).timeout(timeout);
+      // 429 dari Wikipedia biasanya hanya sebentar. Tunggu lalu coba sekali
+      // lagi sebelum menampilkan error ke pengguna.
+      if (response.statusCode == 429) {
+        await Future<void>.delayed(retryDelay);
+        response = await _client.get(uri, headers: _headers).timeout(timeout);
+      }
     } on TimeoutException {
       throw const WikipediaException(
         'Server terlalu lama merespons. Coba lagi.',

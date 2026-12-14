@@ -38,12 +38,17 @@ void main() {
     },
   );
 
-  test('status 429 → pesan "terlalu banyak permintaan"', () async {
+  test('status 429 dua kali → pesan "terlalu banyak permintaan"', () async {
+    var calls = 0;
     final service = WikipediaService(
-      client: MockClient((_) async => http.Response('Too many requests', 429)),
+      retryDelay: Duration.zero,
+      client: MockClient((_) async {
+        calls++;
+        return http.Response('Too many requests', 429);
+      }),
     );
 
-    expect(
+    await expectLater(
       () => service.searchMotorcycles('x'),
       throwsA(
         isA<WikipediaException>().having(
@@ -53,6 +58,25 @@ void main() {
         ),
       ),
     );
+    expect(calls, 2); // 1 request + 1 percobaan ulang
+  });
+
+  test('status 429 sekali lalu 200 → data tetap tampil', () async {
+    var calls = 0;
+    final service = WikipediaService(
+      retryDelay: Duration.zero,
+      client: MockClient((_) async {
+        calls++;
+        return calls == 1
+            ? http.Response('Too many requests', 429)
+            : http.Response(sampleJson, 200);
+      }),
+    );
+
+    final result = await service.searchMotorcycles('x');
+
+    expect(result, isNotEmpty);
+    expect(calls, 2);
   });
 
   test('status 500 → pesan berisi kode', () async {
