@@ -12,7 +12,11 @@ import '../theme/app_spacing.dart';
 /// - context.read  → memanggil aksi toggle.
 /// - AnimatedScale → animasi implicit "membesar sebentar" saat ditekan (W6).
 class FavoriteButton extends StatefulWidget {
-  const FavoriteButton({super.key, required this.motorcycle, this.filled = true});
+  const FavoriteButton({
+    super.key,
+    required this.motorcycle,
+    this.filled = true,
+  });
 
   final Motorcycle motorcycle;
 
@@ -27,16 +31,35 @@ class _FavoriteButtonState extends State<FavoriteButton> {
   double _scale = 1;
 
   Future<void> _onPressed() async {
+    final favorites = context.read<FavoritesProvider>();
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final title = widget.motorcycle.title;
+    final wasFavorite = favorites.isFavorite(widget.motorcycle.key);
+
     setState(() => _scale = 1.25);
-    await context.read<FavoritesProvider>().toggle(widget.motorcycle);
+    await favorites.toggle(widget.motorcycle);
     if (mounted) setState(() => _scale = 1);
+
+    // Pesan singkat agar pengguna tahu aksinya berhasil.
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          content: Text(
+            wasFavorite
+                ? '$title dihapus dari favorit'
+                : '$title ditambahkan ke favorit',
+          ),
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
     final isFavorite = context.watch<FavoritesProvider>().isFavorite(
-          widget.motorcycle.key,
-        );
+      widget.motorcycle.key,
+    );
 
     return Material(
       color: widget.filled ? AppColors.ivory : Colors.transparent,
