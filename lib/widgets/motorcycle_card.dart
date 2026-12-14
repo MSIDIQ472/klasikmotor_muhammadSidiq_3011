@@ -38,7 +38,7 @@ class MotorcycleCard extends StatelessWidget {
     final metaColor = Theme.of(context).brightness == Brightness.light
         ? AppColors.oliveInk
         : AppColors.vintageGrey;
-    final description = motorcycle.description;
+    final description = motorcycle.displayDescription;
 
     return InkWell(
       onTap: () => _openDetail(context),

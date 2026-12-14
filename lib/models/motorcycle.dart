@@ -39,6 +39,23 @@ class Motorcycle {
   /// URL gambar lengkap (https://...). Null jika artikel tidak punya gambar.
   final String? thumbnailUrl;
 
+  /// Deskripsi Wikipedia yang terlalu umum, tidak menambah informasi
+  /// di kartu karena semua isi katalog memang motor.
+  static const Set<String> _genericDescriptions = {
+    'type of motorcycle',
+    'motorcycle',
+    'motorcycle model',
+    'type of motor scooter',
+  };
+
+  /// Deskripsi untuk ditampilkan di kartu. Null jika kosong atau terlalu
+  /// umum (mis. "Type of motorcycle").
+  String? get displayDescription {
+    final text = description;
+    if (text == null) return null;
+    return _genericDescriptions.contains(text.toLowerCase()) ? null : text;
+  }
+
   /// Membuat Motorcycle dari satu item JSON hasil pencarian.
   factory Motorcycle.fromJson(Map<String, dynamic> json) {
     final thumbnail = json['thumbnail'] as Map<String, dynamic>?;
@@ -123,7 +140,10 @@ String cleanHtml(String html) {
       .replaceAll('&lt;', '<')
       .replaceAll('&gt;', '>')
       .replaceAll('&nbsp;', ' ')
-      .replaceAll('&amp;', '&') // terakhir, agar "&amp;quot;" tidak salah diubah
+      .replaceAll(
+        '&amp;',
+        '&',
+      ) // terakhir, agar "&amp;quot;" tidak salah diubah
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
 }

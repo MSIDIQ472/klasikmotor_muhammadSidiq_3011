@@ -44,21 +44,34 @@ class FavoritesPage extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screen, AppSpacing.xxl, AppSpacing.screen, AppSpacing.lg),
+                AppSpacing.screen,
+                AppSpacing.xxl,
+                AppSpacing.screen,
+                AppSpacing.lg,
+              ),
               decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: textColor, width: 2)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('KOLEKSI PRIBADI',
-                      style: AppTextStyles.meta.copyWith(color: AppColors.racingRed)),
+                  Text(
+                    'KOLEKSI PRIBADI',
+                    style: AppTextStyles.meta.copyWith(
+                      color: AppColors.racingRed,
+                    ),
+                  ),
                   const SizedBox(height: AppSpacing.sm),
-                  Text('Favorit', style: Theme.of(context).textTheme.headlineMedium),
+                  Text(
+                    'Favorit',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     '${favorites.length} MOTOR TERSIMPAN · GESER KIRI UNTUK HAPUS',
-                    style: AppTextStyles.meta.copyWith(color: textColor.withValues(alpha: 0.72)),
+                    style: AppTextStyles.meta.copyWith(
+                      color: textColor.withValues(alpha: 0.72),
+                    ),
                   ),
                 ],
               ),
@@ -79,14 +92,23 @@ class FavoritesPage extends StatelessWidget {
                           background: Container(
                             color: AppColors.racingRed,
                             alignment: Alignment.centerRight,
-                            padding: const EdgeInsets.only(right: AppSpacing.screen),
+                            padding: const EdgeInsets.only(
+                              right: AppSpacing.screen,
+                            ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.delete_outline, color: AppColors.ivory),
+                                const Icon(
+                                  Icons.delete_outline,
+                                  color: AppColors.ivory,
+                                ),
                                 const SizedBox(width: AppSpacing.sm),
-                                Text('HAPUS',
-                                    style: AppTextStyles.button.copyWith(color: AppColors.ivory)),
+                                Text(
+                                  'HAPUS',
+                                  style: AppTextStyles.button.copyWith(
+                                    color: AppColors.ivory,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -126,9 +148,13 @@ class _FavoriteRow extends StatelessWidget {
         ),
         child: Container(
           padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.screen, vertical: AppSpacing.md),
+            horizontal: AppSpacing.screen,
+            vertical: AppSpacing.md,
+          ),
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: textColor.withValues(alpha: 0.15))),
+            border: Border(
+              bottom: BorderSide(color: textColor.withValues(alpha: 0.15)),
+            ),
           ),
           child: Row(
             children: [
@@ -144,9 +170,9 @@ class _FavoriteRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (motorcycle.description != null)
+                    if (motorcycle.displayDescription != null)
                       Text(
-                        motorcycle.description!.toUpperCase(),
+                        motorcycle.displayDescription!.toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.meta.copyWith(
@@ -155,10 +181,12 @@ class _FavoriteRow extends StatelessWidget {
                         ),
                       ),
                     const SizedBox(height: AppSpacing.xs),
-                    Text(motorcycle.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.title.copyWith(color: textColor)),
+                    Text(
+                      motorcycle.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.title.copyWith(color: textColor),
+                    ),
                   ],
                 ),
               ),

@@ -62,6 +62,24 @@ void main() {
       expect(m.thumbnailUrlWithWidth(330), isNot(contains('/60px-')));
     });
 
+    test('displayDescription menyembunyikan deskripsi yang terlalu umum', () {
+      Motorcycle withDescription(String? description) => Motorcycle(
+        pageId: 1,
+        key: 'BSA_M20',
+        title: 'BSA M20',
+        excerpt: '',
+        description: description,
+      );
+
+      expect(withDescription('Type of motorcycle').displayDescription, isNull);
+      expect(withDescription('Motorcycle').displayDescription, isNull);
+      expect(withDescription(null).displayDescription, isNull);
+      expect(
+        withDescription('British motorcycle').displayDescription,
+        'British motorcycle',
+      );
+    });
+
     test('toMap lalu fromMap menghasilkan data yang sama (SQLite)', () {
       final original = Motorcycle.fromJson(pageWithKey('Royal_Enfield'));
       final copy = Motorcycle.fromMap(original.toMap());
