@@ -80,6 +80,8 @@ class Motorcycle {
   /// URL gambar dengan lebar lain. Thumbnail dari pencarian hanya 60 px,
   /// terlalu kecil untuk kartu. Wikimedia menaruh lebar di nama file:
   /// ".../60px-Nama.jpg" → ".../330px-Nama.jpg".
+  /// Pakai lebar standar Wikimedia saja (mis. 250, 330, 500, 960);
+  /// lebar lain seperti 640 ditolak server dengan kode 400.
   /// Jika gambar hasil ubahan gagal dimuat, errorBuilder di UI menampilkan
   /// placeholder, jadi aplikasi tetap aman.
   String? thumbnailUrlWithWidth(int width) {

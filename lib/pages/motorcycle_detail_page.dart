@@ -64,7 +64,7 @@ class _MotorcycleDetailPageState extends State<MotorcycleDetailPage> {
                     Hero(
                       tag: MotorcycleCard.heroTag(motorcycle.key),
                       child: NetworkMotorImage(
-                        url: detail?.imageUrl ?? motorcycle.thumbnailUrlWithWidth(640),
+                        url: detail?.imageUrl ?? motorcycle.thumbnailUrlWithWidth(960),
                         fallbackUrl: motorcycle.thumbnailUrl,
                         borderRadius: 0,
                       ),

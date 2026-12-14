@@ -52,7 +52,7 @@ class MotorcycleCard extends StatelessWidget {
                 child: NetworkMotorImage(
                   // Thumbnail API hanya 60 px; minta versi lebih besar,
                   // dengan thumbnail asli sebagai cadangan.
-                  url: motorcycle.thumbnailUrlWithWidth(featured ? 640 : 330),
+                  url: motorcycle.thumbnailUrlWithWidth(featured ? 960 : 330),
                   fallbackUrl: motorcycle.thumbnailUrl,
                 ),
               ),
