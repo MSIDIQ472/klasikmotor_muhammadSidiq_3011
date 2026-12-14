@@ -99,6 +99,27 @@ void main() {
       expect(notified, 2);
     });
 
+    test('toggleSort mengurutkan A–Z lalu kembali ke terbaru', () async {
+      const bsa = Motorcycle(
+        pageId: 2,
+        key: 'BSA_Gold_Star',
+        title: 'BSA Gold Star',
+        excerpt: '',
+      );
+      final provider = FavoritesProvider(FakeDatabaseService());
+      await provider.loadFor('user-a');
+      await provider.add(bsa);
+      await provider.add(royalEnfield); // terbaru di atas
+
+      expect(provider.favorites.first.title, 'Royal Enfield');
+
+      provider.toggleSort();
+      expect(provider.favorites.first.title, 'BSA Gold Star');
+
+      provider.toggleSort();
+      expect(provider.favorites.first.title, 'Royal Enfield');
+    });
+
     test('removeAll hanya mengosongkan favorit akun yang login', () async {
       final db = FakeDatabaseService();
       final provider = FavoritesProvider(db);

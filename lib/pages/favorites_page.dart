@@ -56,7 +56,8 @@ class FavoritesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final favorites = context.watch<FavoritesProvider>().favorites;
+    final favoritesProvider = context.watch<FavoritesProvider>();
+    final favorites = favoritesProvider.favorites;
     final textColor = Theme.of(context).colorScheme.onSurface;
 
     return Scaffold(
@@ -92,6 +93,19 @@ class FavoritesPage extends StatelessWidget {
                           style: Theme.of(context).textTheme.headlineMedium,
                         ),
                       ),
+                      if (favorites.length > 1)
+                        IconButton(
+                          tooltip: favoritesProvider.sortByTitle
+                              ? 'Urutkan dari yang terbaru'
+                              : 'Urutkan A–Z',
+                          icon: Icon(
+                            favoritesProvider.sortByTitle
+                                ? Icons.schedule
+                                : Icons.sort_by_alpha,
+                          ),
+                          onPressed: () =>
+                              context.read<FavoritesProvider>().toggleSort(),
+                        ),
                       if (favorites.isNotEmpty)
                         IconButton(
                           tooltip: 'Hapus semua favorit',

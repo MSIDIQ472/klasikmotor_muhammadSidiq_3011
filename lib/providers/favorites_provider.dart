@@ -14,7 +14,22 @@ class FavoritesProvider extends ChangeNotifier {
   String? _uid;
   List<Motorcycle> _favorites = [];
 
-  List<Motorcycle> get favorites => List.unmodifiable(_favorites);
+  /// false: terbaru di atas (urutan simpan). true: urut abjad A–Z.
+  bool _sortByTitle = false;
+  bool get sortByTitle => _sortByTitle;
+
+  List<Motorcycle> get favorites {
+    if (!_sortByTitle) return List.unmodifiable(_favorites);
+    final sorted = [..._favorites]
+      ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+    return List.unmodifiable(sorted);
+  }
+
+  void toggleSort() {
+    _sortByTitle = !_sortByTitle;
+    notifyListeners();
+  }
+
   bool get isEmpty => _favorites.isEmpty;
 
   bool isFavorite(String key) => _favorites.any((m) => m.key == key);
