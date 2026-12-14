@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -34,12 +35,16 @@ class _MotorcycleDetailPageState extends State<MotorcycleDetailPage> {
   }
 
   void _loadDetail() {
-    _detailFuture =
-        context.read<MotorcycleProvider>().fetchDetail(widget.motorcycle.key);
+    _detailFuture = context.read<MotorcycleProvider>().fetchDetail(
+      widget.motorcycle.key,
+    );
   }
 
   Future<void> _openArticle(String url) async {
-    final opened = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    final opened = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
     if (!opened && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Tidak dapat membuka browser.')),
@@ -64,7 +69,9 @@ class _MotorcycleDetailPageState extends State<MotorcycleDetailPage> {
                     Hero(
                       tag: MotorcycleCard.heroTag(motorcycle.key),
                       child: NetworkMotorImage(
-                        url: detail?.imageUrl ?? motorcycle.thumbnailUrlWithWidth(960),
+                        url:
+                            detail?.imageUrl ??
+                            motorcycle.thumbnailUrlWithWidth(960),
                         fallbackUrl: motorcycle.thumbnailUrl,
                         borderRadius: 0,
                       ),
@@ -78,7 +85,8 @@ class _MotorcycleDetailPageState extends State<MotorcycleDetailPage> {
                               color: AppColors.ivory,
                               shape: const RoundedRectangleBorder(
                                 borderRadius: BorderRadius.all(
-                                    Radius.circular(AppSpacing.radiusSmall)),
+                                  Radius.circular(AppSpacing.radiusSmall),
+                                ),
                               ),
                               child: IconButton(
                                 tooltip: 'Kembali',
@@ -103,11 +111,15 @@ class _MotorcycleDetailPageState extends State<MotorcycleDetailPage> {
                     if (motorcycle.description != null)
                       Text(
                         motorcycle.description!.toUpperCase(),
-                        style: AppTextStyles.meta.copyWith(color: AppColors.racingRed),
+                        style: AppTextStyles.meta.copyWith(
+                          color: AppColors.racingRed,
+                        ),
                       ),
                     const SizedBox(height: AppSpacing.md),
-                    Text(motorcycle.title,
-                        style: Theme.of(context).textTheme.headlineMedium),
+                    Text(
+                      motorcycle.title,
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
                     const SizedBox(height: AppSpacing.md),
                     _MetaLine(lastUpdated: detail?.lastUpdated),
                     const SizedBox(height: AppSpacing.lg),
@@ -127,13 +139,18 @@ class _MotorcycleDetailPageState extends State<MotorcycleDetailPage> {
     if (snapshot.connectionState != ConnectionState.done) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-        child: LinearProgressIndicator(minHeight: 2, color: AppColors.racingRed),
+        child: LinearProgressIndicator(
+          minHeight: 2,
+          color: AppColors.racingRed,
+        ),
       );
     }
 
     if (snapshot.hasError) {
       final error = snapshot.error;
-      final message = error is WikipediaException ? error.message : 'Gagal memuat artikel.';
+      final message = error is WikipediaException
+          ? error.message
+          : 'Gagal memuat artikel.';
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -149,7 +166,9 @@ class _MotorcycleDetailPageState extends State<MotorcycleDetailPage> {
     }
 
     final detail = snapshot.data!;
-    final extract = detail.extract.isEmpty ? widget.motorcycle.excerpt : detail.extract;
+    final extract = detail.extract.isEmpty
+        ? widget.motorcycle.excerpt
+        : detail.extract;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -160,7 +179,8 @@ class _MotorcycleDetailPageState extends State<MotorcycleDetailPage> {
           'Teks ringkasan dari Wikipedia, lisensi CC BY-SA 4.0. '
           'Spesifikasi teknis tidak ditampilkan karena tidak tersedia di API.',
           style: AppTextStyles.bodySmall.copyWith(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.72),
+            color: Theme.of(context).colorScheme.onSurface
+                .withValues(alpha: 0.72),
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
@@ -169,8 +189,23 @@ class _MotorcycleDetailPageState extends State<MotorcycleDetailPage> {
           icon: const Icon(Icons.open_in_new),
           label: const Text('BACA ARTIKEL LENGKAP'),
         ),
+        const SizedBox(height: AppSpacing.sm),
+        TextButton.icon(
+          onPressed: () => _copyLink(detail.articleUrl),
+          icon: const Icon(Icons.link),
+          label: const Text('SALIN TAUTAN'),
+        ),
       ],
     );
+  }
+
+  /// Menyalin tautan artikel agar bisa dibagikan lewat aplikasi lain.
+  Future<void> _copyLink(String url) async {
+    await Clipboard.setData(ClipboardData(text: url));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Tautan artikel disalin.')));
   }
 }
 
@@ -181,8 +216,18 @@ class _MetaLine extends StatelessWidget {
   final DateTime? lastUpdated;
 
   static const _months = [
-    'JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN',
-    'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES',
+    'JAN',
+    'FEB',
+    'MAR',
+    'APR',
+    'MEI',
+    'JUN',
+    'JUL',
+    'AGU',
+    'SEP',
+    'OKT',
+    'NOV',
+    'DES',
   ];
 
   @override
@@ -200,7 +245,10 @@ class _MetaLine extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text('WIKIPEDIA · EN', style: AppTextStyles.meta.copyWith(color: color)),
+          Text(
+            'WIKIPEDIA · EN',
+            style: AppTextStyles.meta.copyWith(color: color),
+          ),
           const Spacer(),
           if (date != null)
             Text(
