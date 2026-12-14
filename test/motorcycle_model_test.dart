@@ -81,21 +81,67 @@ void main() {
         'timestamp': '2026-11-30T22:07:23Z',
         'extract': 'Greeves Motorcycles was a British motorcycle manufacturer.',
         'content_urls': {
-          'desktop': {'page': 'https://en.wikipedia.org/wiki/Greeves_(motorcycles)'},
-          'mobile': {'page': 'https://en.wikipedia.org/wiki/Greeves_(motorcycles)'},
+          'desktop': {
+            'page': 'https://en.wikipedia.org/wiki/Greeves_(motorcycles)',
+          },
+          'mobile': {
+            'page': 'https://en.wikipedia.org/wiki/Greeves_(motorcycles)',
+          },
         },
       });
 
       expect(detail.imageUrl, isNull);
-      expect(detail.articleUrl, 'https://en.wikipedia.org/wiki/Greeves_(motorcycles)');
+      expect(
+        detail.articleUrl,
+        'https://en.wikipedia.org/wiki/Greeves_(motorcycles)',
+      );
       expect(detail.lastUpdated, DateTime.utc(2026, 11, 30, 22, 7, 23));
+    });
+
+    test('gambar asli yang besar diganti thumbnail 960 px', () {
+      // Potongan respons asli /page/summary/Harley-Davidson_WLA.
+      final detail = MotorcycleDetail.fromJson({
+        'title': 'Harley-Davidson WLA',
+        'extract': 'The Harley-Davidson WLA is a Harley-Davidson motorcycle.',
+        'thumbnail': {
+          'source':
+              'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/'
+              'AWM-Harley-Davidson-42WLA-1.jpg/330px-AWM-Harley-Davidson-42WLA-1.jpg',
+          'width': 330,
+          'height': 245,
+        },
+        'originalimage': {
+          'source':
+              'https://upload.wikimedia.org/wikipedia/commons/e/ec/'
+              'AWM-Harley-Davidson-42WLA-1.jpg',
+          'width': 2397,
+          'height': 1782,
+        },
+      });
+
+      expect(
+        detail.imageUrl,
+        contains('/960px-AWM-Harley-Davidson-42WLA-1.jpg'),
+      );
+    });
+
+    test('gambar asli yang kecil dipakai apa adanya', () {
+      final detail = MotorcycleDetail.fromJson({
+        'title': 'Contoh',
+        'thumbnail': {'source': '//thumb.example/a/330px-A.jpg', 'width': 330},
+        'originalimage': {'source': '//upload.example/a/A.jpg', 'width': 800},
+      });
+
+      expect(detail.imageUrl, 'https://upload.example/a/A.jpg');
     });
   });
 
   group('cleanHtml', () {
     test('menghapus tag dan entitas HTML', () {
       expect(
-        cleanHtml('A <span class="searchmatch">classic</span> &quot;bike&quot; &amp; more'),
+        cleanHtml(
+          'A <span class="searchmatch">classic</span> &quot;bike&quot; &amp; more',
+        ),
         'A classic "bike" & more',
       );
     });
