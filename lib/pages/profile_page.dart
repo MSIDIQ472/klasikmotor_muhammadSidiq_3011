@@ -48,6 +48,7 @@ class ProfilePage extends StatelessWidget {
     // Ambil data terbaru (mis. nama yang baru disimpan saat registrasi).
     final current = context.read<FirebaseAuthService>().currentUser ?? user;
     final themeProvider = context.watch<ThemeProvider>();
+    final favoriteCount = context.watch<FavoritesProvider>().favorites.length;
     final textColor = Theme.of(context).colorScheme.onSurface;
 
     return Scaffold(
@@ -56,7 +57,11 @@ class ProfilePage extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screen, AppSpacing.xxl, AppSpacing.screen, AppSpacing.screen),
+                AppSpacing.screen,
+                AppSpacing.xxl,
+                AppSpacing.screen,
+                AppSpacing.screen,
+              ),
               decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: textColor, width: 2)),
               ),
@@ -68,7 +73,9 @@ class ProfilePage extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: textColor,
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusSmall),
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.radiusSmall,
+                      ),
                     ),
                     child: Text(
                       current.initial,
@@ -82,11 +89,20 @@ class ProfilePage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('KARTU ANGGOTA',
-                            style: AppTextStyles.meta.copyWith(color: AppColors.racingRed)),
+                        Text(
+                          'KARTU ANGGOTA',
+                          style: AppTextStyles.meta.copyWith(
+                            color: AppColors.racingRed,
+                          ),
+                        ),
                         const SizedBox(height: AppSpacing.xs),
-                        Text(current.name,
-                            style: AppTextStyles.title.copyWith(fontSize: 24, color: textColor)),
+                        Text(
+                          current.name,
+                          style: AppTextStyles.title.copyWith(
+                            fontSize: 24,
+                            color: textColor,
+                          ),
+                        ),
                         Text(current.email, style: AppTextStyles.bodySmall),
                       ],
                     ),
@@ -94,6 +110,8 @@ class ProfilePage extends StatelessWidget {
                 ],
               ),
             ),
+            const _SectionTitle('KOLEKSI'),
+            _InfoRow(label: 'Motor favorit', value: '$favoriteCount motor'),
             const _SectionTitle('TAMPILAN'),
             // RadioGroup: cara baru Flutter untuk mengelompokkan radio button.
             RadioGroup<ThemeMode>(
@@ -103,9 +121,18 @@ class ProfilePage extends StatelessWidget {
               },
               child: const Column(
                 children: [
-                  RadioListTile<ThemeMode>(value: ThemeMode.light, title: Text('Terang')),
-                  RadioListTile<ThemeMode>(value: ThemeMode.dark, title: Text('Gelap')),
-                  RadioListTile<ThemeMode>(value: ThemeMode.system, title: Text('Ikuti sistem')),
+                  RadioListTile<ThemeMode>(
+                    value: ThemeMode.light,
+                    title: Text('Terang'),
+                  ),
+                  RadioListTile<ThemeMode>(
+                    value: ThemeMode.dark,
+                    title: Text('Gelap'),
+                  ),
+                  RadioListTile<ThemeMode>(
+                    value: ThemeMode.system,
+                    title: Text('Ikuti sistem'),
+                  ),
                 ],
               ),
             ),
@@ -113,13 +140,19 @@ class ProfilePage extends StatelessWidget {
             const _InfoRow(label: 'Versi', value: appVersion),
             const _InfoRow(label: 'Sumber data', value: 'Wikipedia REST API'),
             const _InfoRow(label: 'Lisensi teks', value: 'CC BY-SA 4.0'),
-            const _InfoRow(label: 'Font', value: 'Fraunces, IBM Plex (OFL 1.1)'),
+            const _InfoRow(
+              label: 'Font',
+              value: 'Fraunces, IBM Plex (OFL 1.1)',
+            ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.screen),
               child: OutlinedButton(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.racingRed,
-                  side: const BorderSide(color: AppColors.racingRed, width: 1.5),
+                  side: const BorderSide(
+                    color: AppColors.racingRed,
+                    width: 1.5,
+                  ),
                   minimumSize: const Size.fromHeight(52),
                 ),
                 onPressed: () => _confirmLogout(context),
@@ -142,7 +175,11 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screen, AppSpacing.xl, AppSpacing.screen, AppSpacing.xs),
+        AppSpacing.screen,
+        AppSpacing.xl,
+        AppSpacing.screen,
+        AppSpacing.xs,
+      ),
       child: Text(text, style: AppTextStyles.meta),
     );
   }
@@ -162,7 +199,8 @@ class _InfoRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.15),
+            color: Theme.of(context).colorScheme.onSurface
+                .withValues(alpha: 0.15),
           ),
         ),
       ),
