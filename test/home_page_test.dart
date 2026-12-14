@@ -85,4 +85,25 @@ void main() {
     expect(find.text('Royal Enfield'), findsOneWidget);
     expect(calls, 2);
   });
+
+  testWidgets('pencarian tanpa hasil menyebut kata kunci', (tester) async {
+    usePhoneScreen(tester);
+    final client = MockClient((request) async {
+      final query = request.url.queryParameters['q'] ?? '';
+      // Katalog awal berisi data, pencarian "zzz" kosong.
+      return query.startsWith('zzz')
+          ? http.Response('{"pages":[]}', 200)
+          : http.Response(sampleJson, 200);
+    });
+
+    await tester.pumpWidget(buildTestApp(client));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.pump(const Duration(milliseconds: 600)); // lewati debounce
+    await tester.pumpAndSettle();
+
+    expect(find.text('Arsip kosong.'), findsOneWidget);
+    expect(find.textContaining('"zzz"'), findsOneWidget);
+  });
 }

@@ -39,7 +39,8 @@ class _HomePageState extends State<HomePage> {
     // watch: halaman digambar ulang setiap provider memanggil notifyListeners.
     final provider = context.watch<MotorcycleProvider>();
     final items = provider.items;
-    final showFeatured = provider.status == LoadStatus.success && items.isNotEmpty;
+    final showFeatured =
+        provider.status == LoadStatus.success && items.isNotEmpty;
 
     return Scaffold(
       body: SafeArea(
@@ -71,10 +72,14 @@ class _HomePageState extends State<HomePage> {
           onRetry: provider.load,
         );
       case LoadStatus.empty:
-        return const EmptyView(
-          key: ValueKey('empty'),
+        final keyword = provider.searchText.trim();
+        return EmptyView(
+          key: const ValueKey('empty'),
           title: 'Arsip kosong.',
-          message: 'Tidak ada artikel yang cocok. Coba kata kunci atau kategori lain.',
+          message: keyword.isEmpty
+              ? 'Tidak ada motor di kategori ini. Coba kategori lain.'
+              : 'Tidak ada motor klasik untuk "$keyword". '
+                    'Coba nama merek seperti Triumph, BSA, atau Honda.',
         );
       case LoadStatus.success:
         // Item pertama sudah tampil sebagai Sorotan, grid berisi sisanya.
@@ -108,8 +113,13 @@ class _Header extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text('KlasikMotor',
-                    style: AppTextStyles.title.copyWith(fontSize: 22, color: textColor)),
+                child: Text(
+                  'KlasikMotor',
+                  style: AppTextStyles.title.copyWith(
+                    fontSize: 22,
+                    color: textColor,
+                  ),
+                ),
               ),
               const SizedBox(width: AppSpacing.md),
               // Flexible + ellipsis: aman di layar sempit, teks dipotong
@@ -120,7 +130,9 @@ class _Header extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.right,
-                  style: AppTextStyles.meta.copyWith(color: textColor.withValues(alpha: 0.72)),
+                  style: AppTextStyles.meta.copyWith(
+                    color: textColor.withValues(alpha: 0.72),
+                  ),
                 ),
               ),
             ],
@@ -128,7 +140,11 @@ class _Header extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screen, AppSpacing.md, AppSpacing.screen, 0),
+            AppSpacing.screen,
+            AppSpacing.md,
+            AppSpacing.screen,
+            0,
+          ),
           child: SearchField(
             initialText: provider.searchText,
             onChanged: provider.onSearchChanged,
@@ -139,12 +155,15 @@ class _Header extends StatelessWidget {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.screen, vertical: AppSpacing.md),
+              horizontal: AppSpacing.screen,
+              vertical: AppSpacing.md,
+            ),
             itemCount: MotorcycleProvider.categories.length,
             separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
             itemBuilder: (context, index) {
               final category = MotorcycleProvider.categories[index];
-              final selected = category.id == provider.category.id &&
+              final selected =
+                  category.id == provider.category.id &&
                   provider.searchText.trim().isEmpty;
               return ChoiceChip(
                 label: Text(category.label),
@@ -170,12 +189,18 @@ class _Featured extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, AppSpacing.xl),
+        AppSpacing.screen,
+        AppSpacing.sm,
+        AppSpacing.screen,
+        AppSpacing.xl,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('SOROTAN ARSIP',
-              style: AppTextStyles.meta.copyWith(color: AppColors.racingRed)),
+          Text(
+            'SOROTAN ARSIP',
+            style: AppTextStyles.meta.copyWith(color: AppColors.racingRed),
+          ),
           const SizedBox(height: AppSpacing.sm),
           MotorcycleCard(motorcycle: motorcycle, featured: true),
         ],
@@ -197,9 +222,8 @@ class _CatalogGrid extends StatelessWidget {
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final columns = width >= 900 ? 4 : (width >= 600 ? 3 : 2);
-        final itemWidth = (width -
-                AppSpacing.screen * 2 -
-                AppSpacing.lg * (columns - 1)) /
+        final itemWidth =
+            (width - AppSpacing.screen * 2 - AppSpacing.lg * (columns - 1)) /
             columns;
         // Tinggi kartu = gambar 4:3 + ruang untuk label meta dan judul.
         final itemHeight = itemWidth * 3 / 4 + 96;
@@ -209,7 +233,11 @@ class _CatalogGrid extends StatelessWidget {
           onRefresh: onRefresh,
           child: GridView.builder(
             padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.xxl),
+              AppSpacing.screen,
+              0,
+              AppSpacing.screen,
+              AppSpacing.xxl,
+            ),
             // Agar pull-to-refresh tetap bisa walau item sedikit.
             physics: const AlwaysScrollableScrollPhysics(),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -219,7 +247,8 @@ class _CatalogGrid extends StatelessWidget {
               mainAxisExtent: itemHeight,
             ),
             itemCount: items.length,
-            itemBuilder: (context, index) => MotorcycleCard(motorcycle: items[index]),
+            itemBuilder: (context, index) =>
+                MotorcycleCard(motorcycle: items[index]),
           ),
         );
       },
