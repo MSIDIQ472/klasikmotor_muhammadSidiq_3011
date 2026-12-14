@@ -102,62 +102,82 @@ void main() {
       expect(provider.mode, ThemeMode.light);
     });
 
-    test('setMode menyimpan "dark" dan terbaca lagi setelah aplikasi dibuka ulang',
-        () async {
-      final prefs = FakePreferencesService();
-      await ThemeProvider(prefs).setMode(ThemeMode.dark);
-      expect(prefs.savedTheme, 'dark');
+    test(
+      'setMode menyimpan "dark" dan terbaca lagi setelah aplikasi dibuka ulang',
+      () async {
+        final prefs = FakePreferencesService();
+        await ThemeProvider(prefs).setMode(ThemeMode.dark);
+        expect(prefs.savedTheme, 'dark');
 
-      // Simulasi aplikasi ditutup lalu dibuka: provider baru, prefs sama.
-      final reopened = ThemeProvider(prefs);
-      await reopened.load();
-      expect(reopened.mode, ThemeMode.dark);
-    });
+        // Simulasi aplikasi ditutup lalu dibuka: provider baru, prefs sama.
+        final reopened = ThemeProvider(prefs);
+        await reopened.load();
+        expect(reopened.mode, ThemeMode.dark);
+      },
+    );
   });
 
   group('MotorcycleProvider', () {
-    final sampleJson =
-        File('test/fixtures/search_sample.json').readAsStringSync();
+    final sampleJson = File('test/fixtures/search_sample.json')
+        .readAsStringSync();
 
     test('kategori mengubah query yang dikirim ke API', () async {
       final queries = <String>[];
-      final provider = MotorcycleProvider(WikipediaService(
-        client: MockClient((request) async {
-          queries.add(request.url.queryParameters['q']!);
-          return http.Response(sampleJson, 200);
-        }),
-      ));
+      final provider = MotorcycleProvider(
+        WikipediaService(
+          client: MockClient((request) async {
+            queries.add(request.url.queryParameters['q']!);
+            return http.Response(sampleJson, 200);
+          }),
+        ),
+      );
 
       await provider.load();
       provider.selectCategory(MotorcycleProvider.categories[1]); // INGGRIS
       await Future<void>.delayed(Duration.zero);
 
-      expect(queries.first, 'classic motorcycles');
-      expect(queries.last, 'British motorcycle manufacturer');
+      expect(queries.first, MotorcycleProvider.categories[0].query);
+      expect(queries.last, MotorcycleProvider.categories[1].query);
+      expect(queries.last, contains('BSA_motorcycles'));
       expect(provider.status, LoadStatus.success);
     });
 
-    test('pencarian menambah kata "motorcycle" bila belum ada', () {
-      final provider = MotorcycleProvider(WikipediaService(
-        client: MockClient((_) async => http.Response(sampleJson, 200)),
-      ));
+    test('query ASIA memakai kategori per tahun 1955–1979', () {
+      final asia = MotorcycleProvider.categories.last.query;
+      expect(asia, contains('Motorcycles_introduced_in_1955'));
+      expect(asia, contains('Motorcycles_introduced_in_1979'));
+      expect(asia, isNot(contains('Motorcycles_introduced_in_1980')));
+    });
+
+    test('pencarian dibatasi ke kategori motor era klasik', () {
+      final provider = MotorcycleProvider(
+        WikipediaService(
+          client: MockClient((_) async => http.Response(sampleJson, 200)),
+        ),
+      );
 
       provider.onSearchChanged('norton');
-      expect(provider.effectiveQuery, 'norton motorcycle');
+      expect(provider.effectiveQuery, startsWith('norton incategory:'));
+      expect(
+        provider.effectiveQuery,
+        contains('Motorcycles_introduced_in_the_1950s'),
+      );
 
-      provider.onSearchChanged('Triumph motorcycles');
-      expect(provider.effectiveQuery, 'Triumph motorcycles');
+      provider.onSearchChanged('   ');
+      expect(provider.effectiveQuery, MotorcycleProvider.categories[0].query);
       provider.dispose(); // batalkan timer debounce
     });
 
     test('debounce: hanya 1 request walau mengetik 3 kali cepat', () async {
       var calls = 0;
-      final provider = MotorcycleProvider(WikipediaService(
-        client: MockClient((_) async {
-          calls++;
-          return http.Response(sampleJson, 200);
-        }),
-      ));
+      final provider = MotorcycleProvider(
+        WikipediaService(
+          client: MockClient((_) async {
+            calls++;
+            return http.Response(sampleJson, 200);
+          }),
+        ),
+      );
 
       provider.onSearchChanged('n');
       provider.onSearchChanged('no');
@@ -168,9 +188,11 @@ void main() {
     });
 
     test('hasil kosong → status empty', () async {
-      final provider = MotorcycleProvider(WikipediaService(
-        client: MockClient((_) async => http.Response('{"pages":[]}', 200)),
-      ));
+      final provider = MotorcycleProvider(
+        WikipediaService(
+          client: MockClient((_) async => http.Response('{"pages":[]}', 200)),
+        ),
+      );
 
       await provider.load();
       expect(provider.status, LoadStatus.empty);
