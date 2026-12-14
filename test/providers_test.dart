@@ -187,6 +187,32 @@ void main() {
       expect(calls, 1);
     });
 
+    test(
+      'kembali ke kategori lama memakai cache, refresh tetap request',
+      () async {
+        var calls = 0;
+        final provider = MotorcycleProvider(
+          WikipediaService(
+            client: MockClient((_) async {
+              calls++;
+              return http.Response(sampleJson, 200);
+            }),
+          ),
+        );
+
+        await provider.load(); // SEMUA
+        provider.selectCategory(MotorcycleProvider.categories[1]); // INGGRIS
+        await Future<void>.delayed(Duration.zero);
+        provider.selectCategory(MotorcycleProvider.categories[0]); // SEMUA lagi
+        await Future<void>.delayed(Duration.zero);
+        expect(calls, 2);
+        expect(provider.status, LoadStatus.success);
+
+        await provider.refresh();
+        expect(calls, 3);
+      },
+    );
+
     test('pencarian satu huruf tidak mengirim request', () async {
       var calls = 0;
       final provider = MotorcycleProvider(

@@ -92,6 +92,7 @@ class MotorcycleProvider extends ChangeNotifier {
   Timer? _debounce;
   int _requestId = 0; // mencegah hasil request lama menimpa yang baru
   final Map<String, MotorcycleDetail> _detailCache = {};
+  final Map<String, List<Motorcycle>> _resultCache = {};
 
   List<Motorcycle> get items => List.unmodifiable(_items);
   LoadStatus get status => _status;
@@ -109,16 +110,30 @@ class MotorcycleProvider extends ChangeNotifier {
     return '$text incategory:$_classicEra';
   }
 
-  /// Memuat (atau memuat ulang) katalog. Dipanggil saat halaman dibuka,
-  /// saat pull-to-refresh, dan saat tombol "Coba lagi" ditekan.
-  Future<void> load() async {
+  /// Memuat katalog. Dipanggil saat halaman dibuka, saat kategori atau
+  /// kata kunci berubah, dan saat tombol "Coba lagi" ditekan.
+  ///
+  /// Hasil setiap query disimpan di [_resultCache], jadi kembali ke kategori
+  /// yang sudah pernah dibuka tidak perlu request ulang ke Wikipedia.
+  Future<void> load({bool useCache = true}) async {
     final requestId = ++_requestId;
+    final query = effectiveQuery;
+
+    final cached = useCache ? _resultCache[query] : null;
+    if (cached != null) {
+      _items = cached;
+      _status = cached.isEmpty ? LoadStatus.empty : LoadStatus.success;
+      notifyListeners();
+      return;
+    }
+
     _status = LoadStatus.loading;
     notifyListeners();
 
     try {
-      final result = await _service.searchMotorcycles(effectiveQuery);
+      final result = await _service.searchMotorcycles(query);
       if (requestId != _requestId) return; // sudah ada request yang lebih baru
+      _resultCache[query] = result;
       _items = result;
       _status = result.isEmpty ? LoadStatus.empty : LoadStatus.success;
     } on WikipediaException catch (e) {
@@ -128,6 +143,9 @@ class MotorcycleProvider extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  /// Pull-to-refresh: selalu ambil data terbaru, abaikan cache.
+  Future<void> refresh() => load(useCache: false);
 
   void selectCategory(MotorcycleCategory category) {
     if (category.id == _category.id) return;

@@ -86,7 +86,7 @@ class _HomePageState extends State<HomePage> {
         return _CatalogGrid(
           key: const ValueKey('grid'),
           items: provider.items.skip(1).toList(),
-          onRefresh: provider.load,
+          onRefresh: provider.refresh,
         );
     }
   }
