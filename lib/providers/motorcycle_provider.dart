@@ -138,9 +138,14 @@ class MotorcycleProvider extends ChangeNotifier {
 
   /// Dipanggil setiap kali teks pencarian berubah. Request baru dikirim
   /// 500 ms setelah pengguna berhenti mengetik (debounce).
+  ///
+  /// Satu huruf saja (mis. "t") belum dikirim: hasilnya tidak berguna dan
+  /// hanya menambah request ke Wikipedia. Kotak kosong tetap memuat ulang
+  /// katalog kategori aktif.
   void onSearchChanged(String text) {
     _searchText = text;
     _debounce?.cancel();
+    if (text.trim().length == 1) return;
     _debounce = Timer(const Duration(milliseconds: 500), load);
   }
 

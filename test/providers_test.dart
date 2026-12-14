@@ -187,6 +187,26 @@ void main() {
       expect(calls, 1);
     });
 
+    test('pencarian satu huruf tidak mengirim request', () async {
+      var calls = 0;
+      final provider = MotorcycleProvider(
+        WikipediaService(
+          client: MockClient((_) async {
+            calls++;
+            return http.Response(sampleJson, 200);
+          }),
+        ),
+      );
+
+      provider.onSearchChanged('t');
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+      expect(calls, 0);
+
+      provider.onSearchChanged('tr');
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+      expect(calls, 1);
+    });
+
     test('hasil kosong → status empty', () async {
       final provider = MotorcycleProvider(
         WikipediaService(
