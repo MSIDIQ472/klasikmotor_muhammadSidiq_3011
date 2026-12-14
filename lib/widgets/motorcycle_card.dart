@@ -54,6 +54,7 @@ class MotorcycleCard extends StatelessWidget {
                   // dengan thumbnail asli sebagai cadangan.
                   url: motorcycle.thumbnailUrlWithWidth(featured ? 960 : 330),
                   fallbackUrl: motorcycle.thumbnailUrl,
+                  semanticLabel: 'Foto ${motorcycle.title}',
                 ),
               ),
               Positioned(

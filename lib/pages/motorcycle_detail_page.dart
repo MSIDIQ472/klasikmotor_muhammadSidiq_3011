@@ -73,6 +73,7 @@ class _MotorcycleDetailPageState extends State<MotorcycleDetailPage> {
                             detail?.imageUrl ??
                             motorcycle.thumbnailUrlWithWidth(960),
                         fallbackUrl: motorcycle.thumbnailUrl,
+                        semanticLabel: 'Foto ${motorcycle.title}',
                         borderRadius: 0,
                       ),
                     ),

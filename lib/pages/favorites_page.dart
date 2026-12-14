@@ -212,6 +212,7 @@ class _FavoriteRow extends StatelessWidget {
                 child: NetworkMotorImage(
                   url: motorcycle.thumbnailUrlWithWidth(250),
                   fallbackUrl: motorcycle.thumbnailUrl,
+                  semanticLabel: 'Foto ${motorcycle.title}',
                 ),
               ),
               const SizedBox(width: AppSpacing.md),

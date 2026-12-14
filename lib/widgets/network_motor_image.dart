@@ -16,11 +16,15 @@ class NetworkMotorImage extends StatelessWidget {
     required this.url,
     this.fallbackUrl,
     this.borderRadius = AppSpacing.radiusImage,
+    this.semanticLabel,
   });
 
   final String? url;
   final String? fallbackUrl;
   final double borderRadius;
+
+  /// Teks untuk pembaca layar (TalkBack), mis. "Foto BSA Gold Star".
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +42,7 @@ class NetworkMotorImage extends StatelessWidget {
 
     return Image.network(
       imageUrl,
+      semanticLabel: semanticLabel,
       fit: BoxFit.cover,
       width: double.infinity,
       height: double.infinity,
@@ -49,7 +54,9 @@ class NetworkMotorImage extends StatelessWidget {
           alignment: Alignment.bottomCenter,
           child: LinearProgressIndicator(
             minHeight: 2,
-            value: total == null ? null : progress.cumulativeBytesLoaded / total,
+            value: total == null
+                ? null
+                : progress.cumulativeBytesLoaded / total,
             color: AppColors.racingRed,
             backgroundColor: Colors.transparent,
           ),
@@ -78,11 +85,18 @@ class _NoPhoto extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.image_outlined, color: AppColors.vintageGrey, size: 28),
+          const Icon(
+            Icons.image_outlined,
+            color: AppColors.vintageGrey,
+            size: 28,
+          ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             'TIDAK ADA FOTO',
-            style: AppTextStyles.meta.copyWith(color: AppColors.ivory, fontSize: 10),
+            style: AppTextStyles.meta.copyWith(
+              color: AppColors.ivory,
+              fontSize: 10,
+            ),
           ),
         ],
       ),
