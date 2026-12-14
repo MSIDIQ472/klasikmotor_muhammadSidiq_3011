@@ -66,20 +66,26 @@ class _HomePageState extends State<HomePage> {
       case LoadStatus.loading:
         return const LoadingView(key: ValueKey('loading'));
       case LoadStatus.error:
-        return AppErrorView(
+        return _PullToRefresh(
           key: const ValueKey('error'),
-          message: provider.errorMessage,
-          onRetry: provider.load,
+          onRefresh: provider.refresh,
+          child: AppErrorView(
+            message: provider.errorMessage,
+            onRetry: provider.load,
+          ),
         );
       case LoadStatus.empty:
         final keyword = provider.searchText.trim();
-        return EmptyView(
+        return _PullToRefresh(
           key: const ValueKey('empty'),
-          title: 'Arsip kosong.',
-          message: keyword.isEmpty
-              ? 'Tidak ada motor di kategori ini. Coba kategori lain.'
-              : 'Tidak ada motor klasik untuk "$keyword". '
-                    'Coba nama merek seperti Triumph, BSA, atau Honda.',
+          onRefresh: provider.refresh,
+          child: EmptyView(
+            title: 'Arsip kosong.',
+            message: keyword.isEmpty
+                ? 'Tidak ada motor di kategori ini. Coba kategori lain.'
+                : 'Tidak ada motor klasik untuk "$keyword". '
+                      'Coba nama merek seperti Triumph, BSA, atau Honda.',
+          ),
         );
       case LoadStatus.success:
         // Item pertama sudah tampil sebagai Sorotan, grid berisi sisanya.
@@ -89,6 +95,39 @@ class _HomePageState extends State<HomePage> {
           onRefresh: provider.refresh,
         );
     }
+  }
+}
+
+/// Membuat tampilan kosong/error tetap bisa ditarik ke bawah untuk memuat
+/// ulang. RefreshIndicator butuh widget yang bisa di-scroll, jadi isinya
+/// dibungkus ListView dengan tinggi minimal setinggi layar.
+class _PullToRefresh extends StatelessWidget {
+  const _PullToRefresh({
+    super.key,
+    required this.onRefresh,
+    required this.child,
+  });
+
+  final Future<void> Function() onRefresh;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => RefreshIndicator(
+        color: AppColors.racingRed,
+        onRefresh: onRefresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Center(child: child),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
