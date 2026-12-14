@@ -108,9 +108,9 @@ class _MotorcycleDetailPageState extends State<MotorcycleDetailPage> {
                 padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
                 sliver: SliverList.list(
                   children: [
-                    if (motorcycle.description != null)
+                    if (motorcycle.displayDescription != null)
                       Text(
-                        motorcycle.description!.toUpperCase(),
+                        motorcycle.displayDescription!.toUpperCase(),
                         style: AppTextStyles.meta.copyWith(
                           color: AppColors.racingRed,
                         ),
