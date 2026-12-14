@@ -32,7 +32,7 @@ class KlasikMotorApp extends StatelessWidget {
   const KlasikMotorApp({super.key, required this.themeProvider});
 
   final ThemeProvider themeProvider;
-
+//git add
   @override
   Widget build(BuildContext context) {
     // MultiProvider di root: semua halaman bisa mengakses provider di bawah.
