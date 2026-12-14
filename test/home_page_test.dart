@@ -50,6 +50,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('SOROTAN ARSIP'), findsOneWidget);
+    expect(find.text('2 MOTOR · SEMUA'), findsOneWidget);
     expect(
       find.text('Royal Enfield'),
       findsOneWidget,

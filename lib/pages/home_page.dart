@@ -48,7 +48,12 @@ class _HomePageState extends State<HomePage> {
           headerSliverBuilder: (context, _) => [
             SliverToBoxAdapter(child: _Header(provider: provider)),
             if (showFeatured)
-              SliverToBoxAdapter(child: _Featured(motorcycle: items.first)),
+              SliverToBoxAdapter(
+                child: _Featured(
+                  motorcycle: items.first,
+                  summary: _resultSummary(provider),
+                ),
+              ),
           ],
           // AnimatedSwitcher: transisi halus antar state (loading/data/kosong/error).
           body: AnimatedSwitcher(
@@ -58,6 +63,15 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
+  }
+
+  /// Ringkasan hasil, mis. "15 MOTOR · INGGRIS".
+  String _resultSummary(MotorcycleProvider provider) {
+    final keyword = provider.searchText.trim();
+    final source = keyword.isEmpty
+        ? provider.category.label
+        : '"${keyword.toUpperCase()}"';
+    return '${provider.items.length} MOTOR · $source';
   }
 
   Widget _buildBody(MotorcycleProvider provider) {
@@ -220,12 +234,18 @@ class _Header extends StatelessWidget {
 }
 
 class _Featured extends StatelessWidget {
-  const _Featured({required this.motorcycle});
+  const _Featured({required this.motorcycle, required this.summary});
 
   final Motorcycle motorcycle;
 
+  /// Mis. "15 MOTOR · INGGRIS" atau "8 MOTOR · \"TRIUMPH\"".
+  final String summary;
+
   @override
   Widget build(BuildContext context) {
+    final mutedColor = Theme.of(context).colorScheme.onSurface
+        .withValues(alpha: 0.72);
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.screen,
@@ -236,9 +256,23 @@ class _Featured extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'SOROTAN ARSIP',
-            style: AppTextStyles.meta.copyWith(color: AppColors.racingRed),
+          Row(
+            children: [
+              Text(
+                'SOROTAN ARSIP',
+                style: AppTextStyles.meta.copyWith(color: AppColors.racingRed),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  summary,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
+                  style: AppTextStyles.meta.copyWith(color: mutedColor),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
           MotorcycleCard(motorcycle: motorcycle, featured: true),
