@@ -43,10 +43,10 @@ class _RegisterPageState extends State<RegisterPage> {
     });
     try {
       await context.read<FirebaseAuthService>().register(
-            name: _nameController.text,
-            email: _emailController.text,
-            password: _passwordController.text,
-          );
+        name: _nameController.text,
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
       // Registrasi berhasil = otomatis login. Tutup halaman ini agar
       // AuthGate di bawahnya (yang kini menampilkan katalog) terlihat.
       if (mounted) Navigator.of(context).pop();
@@ -65,10 +65,18 @@ class _RegisterPageState extends State<RegisterPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
           children: [
-            Text('NO. 02 — DAFTAR',
-                style: AppTextStyles.meta.copyWith(color: AppColors.racingRed, fontSize: 12)),
+            Text(
+              'NO. 02 — DAFTAR',
+              style: AppTextStyles.meta.copyWith(
+                color: AppColors.racingRed,
+                fontSize: 12,
+              ),
+            ),
             const SizedBox(height: AppSpacing.md),
-            Text('Buat kartu\nanggota.', style: Theme.of(context).textTheme.displaySmall),
+            Text(
+              'Buat kartu\nanggota.',
+              style: Theme.of(context).textTheme.displaySmall,
+            ),
             const SizedBox(height: AppSpacing.xl),
             Form(
               key: _formKey,
@@ -77,7 +85,9 @@ class _RegisterPageState extends State<RegisterPage> {
                   TextFormField(
                     controller: _nameController,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'NAMA PENGGUNA'),
+                    decoration: const InputDecoration(
+                      labelText: 'NAMA PENGGUNA',
+                    ),
                     validator: (value) {
                       final name = value?.trim() ?? '';
                       if (name.isEmpty) return 'Nama wajib diisi.';
@@ -103,7 +113,9 @@ class _RegisterPageState extends State<RegisterPage> {
                   TextFormField(
                     controller: _confirmController,
                     obscureText: true,
-                    decoration: const InputDecoration(labelText: 'KONFIRMASI PASSWORD'),
+                    decoration: const InputDecoration(
+                      labelText: 'KONFIRMASI PASSWORD',
+                    ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Ulangi password.';
@@ -122,7 +134,9 @@ class _RegisterPageState extends State<RegisterPage> {
               const SizedBox(height: AppSpacing.lg),
               Text(
                 _errorMessage!,
-                style: AppTextStyles.bodySmall.copyWith(color: AppColors.racingRed),
+                style: AppTextStyles.bodySmall.copyWith(
+                  color: AppColors.racingRed,
+                ),
               ),
             ],
             const SizedBox(height: AppSpacing.xl),
@@ -131,12 +145,18 @@ class _RegisterPageState extends State<RegisterPage> {
               child: _isLoading
                   ? const SizedBox.square(
                       dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.ivory),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.ivory,
+                      ),
                     )
                   : const Text('DAFTAR'),
             ),
             const SizedBox(height: AppSpacing.lg),
-            Row(
+            // Wrap: jika layar sempit atau ukuran font sistem diperbesar,
+            // tombol turun ke baris berikutnya alih-alih terpotong.
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text('Sudah punya akun?', style: AppTextStyles.body),
                 TextButton(

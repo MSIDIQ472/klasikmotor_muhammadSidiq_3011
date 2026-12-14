@@ -43,9 +43,9 @@ class _LoginPageState extends State<LoginPage> {
     });
     try {
       await context.read<FirebaseAuthService>().signIn(
-            email: _emailController.text,
-            password: _passwordController.text,
-          );
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
     } on AuthException catch (e) {
       if (mounted) setState(() => _errorMessage = e.message);
     } finally {
@@ -60,10 +60,18 @@ class _LoginPageState extends State<LoginPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 56, 24, 32),
           children: [
-            Text('NO. 01 — MASUK',
-                style: AppTextStyles.meta.copyWith(color: AppColors.racingRed, fontSize: 12)),
+            Text(
+              'NO. 01 — MASUK',
+              style: AppTextStyles.meta.copyWith(
+                color: AppColors.racingRed,
+                fontSize: 12,
+              ),
+            ),
             const SizedBox(height: AppSpacing.md),
-            Text('Masuk ke\narsip.', style: Theme.of(context).textTheme.displaySmall),
+            Text(
+              'Masuk ke\narsip.',
+              style: Theme.of(context).textTheme.displaySmall,
+            ),
             const SizedBox(height: AppSpacing.md),
             Text(
               'Simpan motor klasik favoritmu dan baca kisahnya dari Wikipedia.',
@@ -89,12 +97,17 @@ class _LoginPageState extends State<LoginPage> {
                     decoration: InputDecoration(
                       labelText: 'PASSWORD',
                       suffixIcon: IconButton(
-                        tooltip: _obscurePassword ? 'Tampilkan password' : 'Sembunyikan password',
-                        icon: Icon(_obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined),
-                        onPressed: () =>
-                            setState(() => _obscurePassword = !_obscurePassword),
+                        tooltip: _obscurePassword
+                            ? 'Tampilkan password'
+                            : 'Sembunyikan password',
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                        onPressed: () => setState(
+                          () => _obscurePassword = !_obscurePassword,
+                        ),
                       ),
                     ),
                     validator: validatePassword,
@@ -107,7 +120,9 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: AppSpacing.lg),
               Text(
                 _errorMessage!,
-                style: AppTextStyles.bodySmall.copyWith(color: AppColors.racingRed),
+                style: AppTextStyles.bodySmall.copyWith(
+                  color: AppColors.racingRed,
+                ),
               ),
             ],
             const SizedBox(height: AppSpacing.xl),
@@ -116,18 +131,25 @@ class _LoginPageState extends State<LoginPage> {
               child: _isLoading
                   ? const SizedBox.square(
                       dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.ivory),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.ivory,
+                      ),
                     )
                   : const Text('MASUK'),
             ),
             const SizedBox(height: AppSpacing.xxl),
             const Divider(),
             const SizedBox(height: AppSpacing.sm),
-            Row(
+            // Wrap: jika layar sempit atau ukuran font sistem diperbesar,
+            // tombol turun ke baris berikutnya alih-alih terpotong.
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text('Belum punya akun?', style: AppTextStyles.body),
                 TextButton(
-                  onPressed: () => Navigator.of(context).pushNamed(AppRoutes.register),
+                  onPressed: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.register),
                   child: const Text('Daftar di sini'),
                 ),
               ],
