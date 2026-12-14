@@ -51,3 +51,8 @@ app.*.map.json
 android/key.properties
 *.jks
 *.keystore
+
+# Firebase CLI: log dan cache lokal, bukan bagian dari kode
+firebase-debug.log
+firebase-debug.*.log
+.firebase/
